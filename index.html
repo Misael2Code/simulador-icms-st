@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador ICMS-ST | Molas Fama</title>
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Molas Fama Theme Colors — Based on molasfama.com.br */
+  --primary: #ED1C24;          /* Fama brand red */
+  --primary-dark: #B8202C;     /* Deep red for headings */
+  --primary-light: #F44336;    /* Lighter red for hover */
+  --accent: #000000;           /* Black accent (logo, footer) */
+  --accent-light: #353537;     /* Charcoal (hover states) */
+  --accent-dark: #1A1A1A;
+  --bg-body: #EEEEEE;          /* Page background gray (matches site) */
+  --bg-card: #FFFFFF;
+  --bg-section: #F4F4F4;       /* Light gray sections */
+  --text-primary: #333333;     /* Bootstrap default body text */
+  --text-secondary: #525252;   /* Card paragraphs */
+  --text-muted: #545454;
+  --border: #BFC0C2;           /* Nav border gray */
+  --border-light: #E5E5E5;
+  --success: #2E7D32;
+  --success-light: #E8F5E9;
+  --warning: #F57F17;
+  --warning-light: #FFF8E1;
+  --info: #0277BD;
+  --info-light: #E1F5FE;
+  --danger: #B8202C;
+  --danger-light: #FFEBEE;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,.12);
+  --radius: 4px;               /* Crisp corners like site */
+  --radius-lg: 6px;
+  --transition: .25s ease;
+  --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg-body);color:var(--text-primary);line-height:1.6;min-height:100vh}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header{
+  background:linear-gradient(180deg, #FBFCFE 0%, #DCDCDF 99%, #FFF 100%);
+  color:var(--text-primary);padding:0;position:sticky;top:0;z-index:100;
+  box-shadow:var(--shadow-lg);border-bottom:3px solid var(--primary);
+}
+.header-inner{
+  max-width:1360px;margin:0 auto;padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.header-brand{display:flex;align-items:center;gap:14px}
+.header-brand .logo-text{
+  font-size:1.5rem;font-weight:800;letter-spacing:.5px;
+  text-transform:uppercase;font-style:italic;
+}
+.header-brand .logo-text span{color:var(--primary)}
+.header-brand .subtitle{font-size:.82rem;color:var(--text-secondary);margin-top:2px}
+.header-badge{
+  background:var(--primary);color:#fff;font-size:.7rem;font-weight:700;
+  padding:3px 10px;border-radius:1px;text-transform:uppercase;letter-spacing:1px;
+}
+
+/* ============================================================
+   NAV TABS
+   ============================================================ */
+.nav-tabs{
+  background:#000;border-bottom:3px solid var(--primary);
+}
+.nav-inner{
+  max-width:1360px;margin:0 auto;padding:0 24px;
+  display:flex;gap:0;overflow-x:auto;
+}
+.nav-tab{
+  padding:12px 22px;color:rgba(255,255,255,.75);font-size:.88rem;font-weight:600;
+  cursor:pointer;border:none;background:none;white-space:nowrap;
+  transition:var(--transition);position:relative;
+}
+.nav-tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav-tab.active{color:#fff}
+.nav-tab.active::after{
+  content:'';position:absolute;bottom:-3px;left:0;right:0;height:3px;
+  background:var(--primary);
+}
+.nav-tab .tab-icon{margin-right:6px;font-size:1rem}
+
+/* ============================================================
+   MAIN CONTAINER
+   ============================================================ */
+.main{max-width:1360px;margin:0 auto;padding:24px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card{
+  background:var(--bg-card);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-sm);border:1px solid var(--border-light);
+  margin-bottom:20px;overflow:hidden;transition:var(--transition);
+}
+.card:hover{box-shadow:var(--shadow-md)}
+.card-header{
+  padding:16px 20px;font-weight:700;font-size:1rem;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border-light);
+  background:var(--bg-section);
+}
+.card-header .icon{font-size:1.2rem}
+.card-header .badge{
+  font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:10px;
+  background:var(--info);color:#fff;margin-left:auto;
+}
+.card-body{padding:20px}
+
+/* ============================================================
+   FORM ELEMENTS
+   ============================================================ */
+.form-grid{
+  display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:16px;
+}
+.form-grid-2{grid-template-columns:repeat(auto-fill, minmax(300px, 1fr))}
+.form-grid-3{grid-template-columns:repeat(3, 1fr)}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{
+  font-size:.8rem;font-weight:600;color:var(--text-secondary);
+  text-transform:uppercase;letter-spacing:.3px;
+}
+.form-group label .req{color:var(--accent)}
+.form-control{
+  padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius);
+  font-size:.92rem;font-family:var(--font);color:var(--text-primary);
+  background:#fff;transition:var(--transition);
+}
+.form-control:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(237,28,36,.12);
+}
+.form-control:disabled{background:var(--bg-section);color:var(--text-muted)}
+select.form-control{cursor:pointer}
+.form-control.money{text-align:right;font-family:var(--font-mono);font-weight:600}
+.form-control.percent{text-align:right;font-family:var(--font-mono)}
+.form-hint{font-size:.72rem;color:var(--text-muted);margin-top:2px}
+.form-row{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+
+.checkbox-group{
+  display:flex;align-items:center;gap:8px;padding:8px 0;
+}
+.checkbox-group input[type="checkbox"]{
+  width:18px;height:18px;accent-color:var(--primary);cursor:pointer;
+}
+.checkbox-group label{
+  font-size:.88rem;font-weight:500;cursor:pointer;
+  text-transform:none;letter-spacing:0;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:11px 24px;border:none;border-radius:var(--radius);
+  font-size:.9rem;font-weight:600;font-family:var(--font);
+  cursor:pointer;transition:var(--transition);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-accent{background:#000;color:#fff}
+.btn-accent:hover{background:var(--primary)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#1B5E20}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+.btn-outline:hover{background:var(--primary);color:#fff}
+.btn-sm{padding:7px 14px;font-size:.8rem}
+.btn-lg{padding:14px 32px;font-size:1rem}
+.btn-block{width:100%;justify-content:center}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* ============================================================
+   RESULTS TABLE
+   ============================================================ */
+.results-panel{
+  background:linear-gradient(135deg, #fff, #f8f8f8);
+  border:2px solid var(--primary);border-radius:var(--radius-lg);
+  padding:24px;margin-top:20px;
+}
+.results-title{
+  font-size:1.1rem;font-weight:800;color:var(--primary-dark);
+  margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.result-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--border-light);
+}
+.result-row:last-child{border-bottom:none}
+.result-row .label{font-size:.88rem;color:var(--text-secondary)}
+.result-row .value{
+  font-family:var(--font-mono);font-weight:700;font-size:1rem;
+  color:var(--text-primary);
+}
+.result-row.highlight{
+  background:var(--primary);color:#fff;margin:8px -16px;padding:14px 16px;
+  border-radius:var(--radius);border-bottom:none;
+}
+.result-row.highlight .label{color:rgba(255,255,255,.9);font-weight:600}
+.result-row.highlight .value{color:#fff;font-size:1.2rem}
+.result-row.sub{padding-left:20px}
+.result-row.sub .label{font-size:.82rem;font-style:italic}
+.result-row.fcp{background:var(--warning-light);margin:4px -8px;padding:10px 8px;border-radius:4px}
+
+/* ============================================================
+   STEP BY STEP
+   ============================================================ */
+.steps-container{margin-top:20px}
+.step{
+  background:#fff;border-left:4px solid var(--primary);
+  padding:14px 18px;margin-bottom:10px;border-radius:0 var(--radius) var(--radius) 0;
+  box-shadow:var(--shadow-sm);
+}
+.step .step-num{
+  font-size:.7rem;font-weight:700;color:var(--primary-dark);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;
+}
+.step .step-desc{font-size:.88rem;color:var(--text-secondary);margin-bottom:6px}
+.step .step-formula{
+  font-family:var(--font-mono);font-size:.85rem;
+  background:var(--bg-section);padding:8px 12px;border-radius:4px;
+  color:var(--text-primary);overflow-x:auto;
+}
+.step .step-result{
+  font-family:var(--font-mono);font-weight:700;font-size:.95rem;
+  color:var(--success);margin-top:6px;
+}
+
+/* ============================================================
+   CONFIG TABLE
+   ============================================================ */
+.config-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.config-table th{
+  background:var(--primary);color:#fff;padding:10px 12px;
+  text-align:left;font-weight:600;font-size:.78rem;
+  text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0;
+}
+.config-table td{padding:8px 12px;border-bottom:1px solid var(--border-light)}
+.config-table tr:hover td{background:var(--bg-section)}
+.config-table input{
+  width:80px;padding:6px 8px;border:1px solid var(--border);
+  border-radius:4px;font-family:var(--font-mono);font-size:.85rem;
+  text-align:right;
+}
+.config-table input:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 2px rgba(237,28,36,.15);
+}
+.config-table-scroll{max-height:500px;overflow-y:auto;border-radius:var(--radius)}
+
+/* ============================================================
+   FORMULA EDITOR
+   ============================================================ */
+.formula-editor{
+  width:100%;min-height:200px;padding:16px;
+  font-family:var(--font-mono);font-size:.88rem;
+  border:2px solid var(--border);border-radius:var(--radius);
+  background:#1a1a2e;color:#a5d6a7;line-height:1.8;
+  resize:vertical;
+}
+.formula-editor:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(237,28,36,.2);
+}
+.formula-preview{
+  background:var(--bg-section);padding:16px;border-radius:var(--radius);
+  font-family:var(--font-mono);font-size:.85rem;
+  margin-top:12px;white-space:pre-wrap;line-height:1.8;
+  border:1px solid var(--border-light);max-height:400px;overflow-y:auto;
+}
+.var-tag{
+  display:inline-block;background:var(--info);color:#fff;
+  padding:2px 8px;border-radius:4px;font-size:.75rem;
+  font-weight:600;margin:2px;cursor:pointer;
+}
+.var-tag:hover{background:var(--primary)}
+
+/* ============================================================
+   INSTRUCTIONS
+   ============================================================ */
+.instructions h3{
+  color:var(--primary-dark);font-size:1.05rem;margin:20px 0 10px;
+  padding-bottom:6px;border-bottom:2px solid var(--border-light);
+}
+.instructions h3:first-child{margin-top:0}
+.instructions p{margin-bottom:10px;font-size:.9rem;color:var(--text-secondary)}
+.instructions ul{margin:8px 0 16px 20px}
+.instructions li{margin-bottom:6px;font-size:.88rem;color:var(--text-secondary)}
+.instructions code{
+  background:var(--bg-section);padding:2px 6px;border-radius:3px;
+  font-family:var(--font-mono);font-size:.82rem;color:var(--accent);
+}
+.instructions .alert{
+  padding:14px 18px;border-radius:var(--radius);margin:14px 0;
+  font-size:.88rem;border-left:4px solid;
+}
+.alert-info{background:var(--info-light);border-color:var(--info);color:#01579B}
+.alert-warning{background:var(--warning-light);border-color:var(--warning);color:#E65100}
+.alert-success{background:var(--success-light);border-color:var(--success);color:#1B5E20}
+.alert-danger{background:var(--danger-light);border-color:var(--danger);color:var(--danger)}
+
+/* ============================================================
+   ACCORDION
+   ============================================================ */
+.accordion-header{
+  padding:14px 18px;cursor:pointer;display:flex;
+  align-items:center;justify-content:space-between;
+  background:var(--bg-section);font-weight:600;font-size:.92rem;
+  border-bottom:1px solid var(--border-light);
+  transition:var(--transition);user-select:none;
+}
+.accordion-header:hover{background:#dce3ec}
+.accordion-header .arrow{transition:var(--transition);font-size:.8rem}
+.accordion-header.open .arrow{transform:rotate(180deg)}
+.accordion-body{display:none;padding:18px 20px}
+.accordion-body.open{display:block}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{
+  padding:14px 20px;border-radius:var(--radius);color:#fff;
+  font-size:.88rem;font-weight:500;box-shadow:var(--shadow-lg);
+  animation:slideIn .3s ease;min-width:280px;
+  display:flex;align-items:center;gap:8px;
+}
+.toast-success{background:var(--success)}
+.toast-error{background:var(--accent)}
+.toast-info{background:var(--info)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer{
+  background:#000;color:rgba(255,255,255,.7);
+  text-align:center;padding:16px;font-size:.78rem;margin-top:40px;
+  border-top:3px solid var(--primary);
+}
+.footer a{color:var(--primary)}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  .header,.nav-tabs,.footer,.btn-group,.no-print{display:none!important}
+  .tab-content{display:block!important}
+  .card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+  .results-panel{border:2px solid #000}
+  body{background:#fff;font-size:12px}
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:768px){
+  .header-inner{padding:10px 16px}
+  .header-brand .logo-text{font-size:1.1rem}
+  .nav-tab{padding:10px 14px;font-size:.8rem}
+  .main{padding:12px}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid-3{grid-template-columns:1fr}
+  .form-row{flex-direction:column}
+  .btn-group{flex-direction:column}
+  .btn-group .btn{width:100%;justify-content:center}
+  .result-row{flex-direction:column;align-items:flex-start;gap:4px}
+}
+
+/* ============================================================
+   SECTION DIVIDER
+   ============================================================ */
+.section-divider{
+  display:flex;align-items:center;gap:12px;margin:24px 0 16px;
+}
+.section-divider span{
+  font-size:.78rem;font-weight:700;color:var(--primary-dark);
+  text-transform:uppercase;letter-spacing:1px;white-space:nowrap;
+}
+.section-divider::after{
+  content:'';flex:1;height:1px;background:var(--border);
+}
+
+/* Tooltip */
+.tooltip-wrapper{position:relative;display:inline-block}
+.tooltip-wrapper .tooltip-text{
+  visibility:hidden;width:260px;background:#333;color:#fff;
+  font-size:.78rem;font-weight:400;text-align:left;
+  border-radius:6px;padding:8px 12px;position:absolute;
+  z-index:10;bottom:125%;left:50%;transform:translateX(-50%);
+  opacity:0;transition:.2s;line-height:1.5;
+}
+.tooltip-wrapper:hover .tooltip-text{visibility:visible;opacity:1}
+
+/* Status indicator */
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.status-dot.green{background:var(--success)}
+.status-dot.red{background:var(--accent)}
+.status-dot.yellow{background:var(--warning)}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div>
+        <div class="logo-text"><span>Fama</span> do Brasil</div>
+        <div class="subtitle">Simulador de Cálculo ICMS-ST — Indústria de Molas e Auto Peças</div>
+      </div>
+    </div>
+    <div>
+      <span class="header-badge">v2.0 — Atualizado Nov/2026</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     NAVIGATION TABS
+     ============================================================ -->
+<nav class="nav-tabs">
+  <div class="nav-inner">
+    <button class="nav-tab active" data-tab="calc">
+      <span class="tab-icon">🧮</span> Calculadora
+    </button>
+    <button class="nav-tab" data-tab="config">
+      <span class="tab-icon">⚙️</span> Configurações
+    </button>
+    <button class="nav-tab" data-tab="formula">
+      <span class="tab-icon">📐</span> Fórmulas
+    </button>
+    <button class="nav-tab" data-tab="instructions">
+      <span class="tab-icon">📖</span> Instruções
+    </button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="main">
+
+<!-- ============================================================
+     TAB: CALCULADORA
+     ============================================================ -->
+<div id="tab-calc" class="tab-content active">
+
+  <!-- ORIGENS / DESTINOS -->
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">🗺️</span> Origem e Destino da Operação
+      <span class="badge">Obrigatório</span>
+    </div>
+    <div class="card-body">
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label>UF Origem <span class="req">*</span></label>
+          <select id="ufOrigem" class="form-control" onchange="onUFChange()">
+            <option value="">Selecione...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>UF Destino <span class="req">*</span></label>
+          <select id="ufDestino" class="form-control" onchange="onUFChange()">
+            <option value="">Selecione...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Origem da Mercadoria <span class="req">*</span></label>
+          <select id="origemMercadoria" class="form-control" onchange="onUFChange()">
+            <option value="nacional">Nacional</option>
+            <option value="importada">Importada (Res. 13/2012 — 4%)</option>
+            <option value="importada_sem">Importada sem similar nacional</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:16px">
+        <div class="form-group">
+          <label>Alíq. Interestadual Aplicável</label>
+          <input type="text" id="aliqInterestadual" class="form-control percent" readonly>
+          <span class="form-hint">Calculada automaticamente ou editável nas Configurações</span>
+        </div>
+        <div class="form-group">
+          <label>Alíq. Interna UF Destino</label>
+          <input type="text" id="aliqInterna" class="form-control percent" readonly>
+          <span class="form-hint">Parametrizada nas Configurações</span>
+        </div>
+        <div class="form-group">
+          <label>Alíq. FCP UF Destino</label>
+          <input type="text" id="aliqFCP" class="form-control percent" readonly>
+          <span class="form-hint">Fundo de Combate à Pobreza</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VALORES DA OPERAÇÃO -->
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">💰</span> Valores da Operação
+      <span class="badge">Informe os valores</span>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Valor dos Produtos (R$) <span class="req">*</span></label>
+          <input type="text" id="valorProdutos" class="form-control money" placeholder="0,00" oninput="formatMoney(this)">
+        </div>
+        <div class="form-group">
+          <label>Valor do IPI (R$)</label>
+          <input type="text" id="valorIPI" class="form-control money" placeholder="0,00" oninput="formatMoney(this)">
+          <span class="form-hint">Integra a base de cálculo do ICMS-ST</span>
+        </div>
+        <div class="form-group">
+          <label>Valor do Frete (R$)</label>
+          <input type="text" id="valorFrete" class="form-control money" placeholder="0,00" oninput="formatMoney(this)">
+        </div>
+        <div class="form-group">
+          <label>Valor do Seguro (R$)</label>
+          <input type="text" id="valorSeguro" class="form-control money" placeholder="0,00" oninput="formatMoney(this)">
+        </div>
+        <div class="form-group">
+          <label>Outras Despesas (R$)</label>
+          <input type="text" id="outrasDespesas" class="form-control money" placeholder="0,00" oninput="formatMoney(this)">
+        </div>
+        <div class="form-group">
+          <label>Desconto (R$)</label>
+          <input type="text" id="valorDesconto" class="form-control money" placeholder="0,00" oninput="formatMoney(this)">
+          <span class="form-hint">Desconto incondicional</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MVA e CONFIGURAÇÕES DO CÁLCULO -->
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">📊</span> MVA e Parâmetros do Cálculo
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>MVA Original (%) <span class="req">*</span></label>
+          <input type="text" id="mvaOriginal" class="form-control percent" placeholder="0,00" value="40,00">
+          <span class="form-hint">Conforme protocolo/convênio ICMS</span>
+        </div>
+        <div class="form-group">
+          <label>MVA Ajustada (%)</label>
+          <input type="text" id="mvaAjustada" class="form-control percent" readonly>
+          <span class="form-hint">Calculada automaticamente</span>
+        </div>
+        <div class="form-group">
+          <label>Tipo de Base ST</label>
+          <select id="tipoBaseST" class="form-control" onchange="togglePauta()">
+            <option value="mva">MVA (Margem de Valor Agregado)</option>
+            <option value="pauta">Pauta Fiscal (Preço Tabelado)</option>
+          </select>
+        </div>
+        <div class="form-group" id="pautaGroup" style="display:none">
+          <label>Valor Pauta Fiscal (R$)</label>
+          <input type="text" id="valorPauta" class="form-control money" placeholder="0,00" oninput="formatMoney(this)">
+          <span class="form-hint">Preço fixado pelo estado de destino</span>
+        </div>
+      </div>
+
+      <div class="section-divider"><span>Reduções e Benefícios</span></div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="chkReducaoBC" onchange="toggleReducao()">
+            <label for="chkReducaoBC">Redução da Base de Cálculo do ICMS Próprio</label>
+          </div>
+          <div id="reducaoBCGroup" style="display:none;margin-top:8px">
+            <label>% Redução BC ICMS Próprio</label>
+            <input type="text" id="reducaoBC" class="form-control percent" placeholder="0,00" value="0,00">
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="chkReducaoBCST" onchange="toggleReducaoST()">
+            <label for="chkReducaoBCST">Redução da Base de Cálculo do ICMS-ST</label>
+          </div>
+          <div id="reducaoBCSTGroup" style="display:none;margin-top:8px">
+            <label>% Redução BC ICMS-ST</label>
+            <input type="text" id="reducaoBCST" class="form-control percent" placeholder="0,00" value="0,00">
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="chkDiferimento">
+            <label for="chkDiferimento">Diferimento parcial do ICMS Próprio</label>
+          </div>
+          <div id="diferimentoGroup" style="display:none;margin-top:8px">
+            <label>% Diferimento</label>
+            <input type="text" id="percDiferimento" class="form-control percent" placeholder="0,00" value="33,33">
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="chkIsencaoOrigem">
+            <label for="chkIsencaoOrigem">Isenção/Não incidência do ICMS na origem</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"><span>Referência Legal</span></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>NCM</label>
+          <input type="text" id="ncm" class="form-control" placeholder="0000.00.00">
+        </div>
+        <div class="form-group">
+          <label>CEST</label>
+          <input type="text" id="cest" class="form-control" placeholder="00.000.00">
+        </div>
+        <div class="form-group">
+          <label>Protocolo / Convênio</label>
+          <input type="text" id="protocolo" class="form-control" placeholder="Ex: Protocolo ICMS 41/2008">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTÕES DE AÇÃO -->
+  <div class="btn-group no-print">
+    <button class="btn btn-accent btn-lg" onclick="calcular()">
+      🧮 Calcular ICMS-ST
+    </button>
+    <button class="btn btn-outline" onclick="limparCalculo()">
+      🗑️ Limpar
+    </button>
+    <button class="btn btn-outline" onclick="window.print()">
+      🖨️ Imprimir
+    </button>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div id="resultados" style="display:none">
+
+    <div class="section-divider"><span>Resultado do Cálculo</span></div>
+
+    <div class="results-panel">
+      <div class="results-title">📋 Memória de Cálculo — ICMS-ST</div>
+      <div id="resultContent"></div>
+    </div>
+
+    <div class="section-divider"><span>Passo a Passo do Cálculo</span></div>
+    <div id="stepsContent" class="steps-container"></div>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     TAB: CONFIGURAÇÕES
+     ============================================================ -->
+<div id="tab-config" class="tab-content">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">🏛️</span> Alíquotas Internas por UF (ICMS)
+      <span class="badge">Editável</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:12px">
+        Configure as alíquotas internas de ICMS de cada estado. Estas alíquotas serão utilizadas no cálculo do ICMS-ST.
+        Ajuste conforme a legislação vigente e o produto (NCM) em questão.
+      </p>
+      <div class="config-table-scroll">
+        <table class="config-table" id="tblAliqInternas">
+          <thead>
+            <tr>
+              <th>UF</th>
+              <th>Nome</th>
+              <th>Alíq. Interna (%)</th>
+              <th>FCP (%)</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAliqInternas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">🔄</span> Alíquotas Interestaduais (Matriz)
+      <span class="badge">Referência</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:12px">
+        Alíquotas interestaduais padrão conforme Constituição Federal e Resolução do Senado. Para produtos importados com similar nacional, aplica-se 4% (Res. Senado 13/2012).
+      </p>
+      <div class="config-table-scroll">
+        <table class="config-table">
+          <thead>
+            <tr><th>Regra</th><th>Alíquota</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Sul/Sudeste (exceto ES) → Norte/Nordeste/Centro-Oeste/ES</td><td>7%</td></tr>
+            <tr><td>Sul/Sudeste (exceto ES) → Sul/Sudeste (exceto ES)</td><td>12%</td></tr>
+            <tr><td>Norte/Nordeste/Centro-Oeste/ES → Qualquer estado</td><td>12%</td></tr>
+            <tr><td>Produto importado (Res. 13/2012)</td><td>4%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert alert-info" style="margin-top:14px">
+        <strong>Nota:</strong> Estas alíquotas são aplicadas automaticamente. Se houver caso especial, edite manualmente o campo "Alíq. Interestadual Aplicável" na aba Calculadora antes de calcular.
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="salvarConfiguracoes()">💾 Salvar Configurações</button>
+    <button class="btn btn-outline" onclick="resetarConfiguracoes()">🔄 Restaurar Padrões</button>
+    <button class="btn btn-outline" onclick="exportarConfig()">📤 Exportar JSON</button>
+    <button class="btn btn-outline" onclick="document.getElementById('importConfig').click()">📥 Importar JSON</button>
+    <input type="file" id="importConfig" accept=".json" style="display:none" onchange="importarConfig(event)">
+  </div>
+</div>
+
+<!-- ============================================================
+     TAB: FÓRMULAS
+     ============================================================ -->
+<div id="tab-formula" class="tab-content">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">📐</span> Editor de Fórmulas do Cálculo ICMS-ST
+      <span class="badge">Auditável / Editável</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:12px">
+        Abaixo estão todas as fórmulas utilizadas no cálculo. Você pode editá-las para cenários especiais.
+        Clique em uma variável para inseri-la no editor. Use <code>Math.max()</code>, <code>Math.min()</code> e operadores JS.
+      </p>
+
+      <div class="section-divider"><span>Variáveis Disponíveis</span></div>
+      <div id="varTags" style="margin-bottom:16px;line-height:2.2"></div>
+
+      <div class="section-divider"><span>Fórmulas (clique para editar)</span></div>
+
+      <div id="formulasContainer"></div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="salvarFormulas()">💾 Salvar Fórmulas</button>
+        <button class="btn btn-outline" onclick="resetarFormulas()">🔄 Restaurar Padrões</button>
+        <button class="btn btn-success" onclick="validarFormulas()">✅ Validar Fórmulas</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">🔍</span> Visualização das Fórmulas Atuais
+    </div>
+    <div class="card-body">
+      <div id="formulaPreview" class="formula-preview">Clique em "Validar Fórmulas" para visualizar...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TAB: INSTRUÇÕES
+     ============================================================ -->
+<div id="tab-instructions" class="tab-content">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">📖</span> Manual de Instruções — Simulador ICMS-ST
+    </div>
+    <div class="card-body instructions">
+
+      <h3>1. O que é ICMS-ST?</h3>
+      <p>
+        O <strong>ICMS-ST (Substituição Tributária)</strong> é um regime tributário em que a responsabilidade pelo pagamento do ICMS 
+        relativo às operações subsequentes é atribuída a um contribuinte anterior na cadeia (geralmente o fabricante ou importador). 
+        O objetivo é simplificar a fiscalização e antecipar a arrecadação do imposto.
+      </p>
+      <div class="alert alert-info">
+        <strong>Base Legal:</strong> Art. 150, §7º da Constituição Federal; Lei Complementar 87/1996 (Lei Kandir); 
+        Convênio ICMS 142/2018; e legislações estaduais específicas.
+      </div>
+
+      <h3>2. Como funciona o cálculo?</h3>
+      <p>O cálculo do ICMS-ST envolve as seguintes etapas:</p>
+
+      <h3>2.1. Base de Cálculo do ICMS Próprio</h3>
+      <p>É o valor sobre o qual incide o ICMS da operação própria do remetente:</p>
+      <div class="alert alert-success">
+        <code>BC ICMS Próprio = Valor Produtos + Frete + Seguro + Outras Despesas - Descontos</code><br>
+        <small>Nota: O IPI <strong>não</strong> integra a base do ICMS próprio em operações interestaduais entre contribuintes.</small>
+      </div>
+      <p>Se houver <strong>redução da base de cálculo</strong> do ICMS próprio:</p>
+      <div class="alert alert-success">
+        <code>BC ICMS Próprio Reduzida = BC ICMS Próprio × (1 - % Redução / 100)</code>
+      </div>
+
+      <h3>2.2. ICMS Próprio (Operação Própria)</h3>
+      <div class="alert alert-success">
+        <code>ICMS Próprio = BC ICMS Próprio (ou Reduzida) × Alíquota Interestadual</code>
+      </div>
+      <p>Se houver <strong>diferimento parcial</strong>:</p>
+      <div class="alert alert-success">
+        <code>ICMS Próprio Efetivo = ICMS Próprio × (1 - % Diferimento / 100)</code>
+      </div>
+
+      <h3>2.3. MVA Ajustada</h3>
+      <p>Quando a alíquota interestadual é diferente da alíquota interna do estado de destino, utiliza-se a MVA ajustada:</p>
+      <div class="alert alert-success">
+        <code>MVA Ajustada = [(1 + MVA Original/100) × (1 - Alíq. Inter./100) / (1 - Alíq. Interna/100) - 1] × 100</code>
+      </div>
+      <div class="alert alert-warning">
+        <strong>Atenção:</strong> Se a alíquota interestadual for igual à alíquota interna, utiliza-se a MVA Original sem ajuste.
+        Quando a origem for isenta, o cálculo da MVA Ajustada utiliza alíquota interestadual = 0%.
+      </div>
+
+      <h3>2.4. Base de Cálculo do ICMS-ST</h3>
+      <p><strong>Método MVA:</strong></p>
+      <div class="alert alert-success">
+        <code>BC ICMS-ST = (Valor Produtos + IPI + Frete + Seguro + Outras Desp. - Descontos) × (1 + MVA Ajustada/100)</code>
+      </div>
+      <p><strong>Método Pauta Fiscal:</strong></p>
+      <div class="alert alert-success">
+        <code>BC ICMS-ST = Valor da Pauta Fiscal (fixado pelo estado de destino)</code>
+      </div>
+      <p>Se houver <strong>redução da base de cálculo do ICMS-ST</strong>:</p>
+      <div class="alert alert-success">
+        <code>BC ICMS-ST Reduzida = BC ICMS-ST × (1 - % Redução ST / 100)</code>
+      </div>
+
+      <h3>2.5. ICMS-ST a Recolher</h3>
+      <div class="alert alert-success">
+        <code>ICMS-ST = (BC ICMS-ST × Alíquota Interna Destino) - ICMS Próprio</code>
+      </div>
+      <div class="alert alert-warning">
+        <strong>Importante:</strong> Se o resultado for negativo, o ICMS-ST será zero (não há crédito de ST). 
+        Em alguns estados, o crédito pode ser pleiteado via ressarcimento.
+      </div>
+
+      <h3>2.6. FCP-ST (Fundo de Combate à Pobreza)</h3>
+      <p>Alguns estados instituíram adicional de FCP sobre operações com ST:</p>
+      <div class="alert alert-success">
+        <code>FCP-ST = BC ICMS-ST × Alíquota FCP</code>
+      </div>
+      <div class="alert alert-info">
+        <strong>Nota:</strong> O FCP é <strong>cobrado integralmente</strong> (não se deduz ICMS próprio). 
+        É um adicional à alíquota de ICMS, e é destacado separadamente na NF-e.
+      </div>
+
+      <h3>2.7. Total de Tributos ST</h3>
+      <div class="alert alert-success">
+        <code>Total ST = ICMS-ST + FCP-ST</code>
+      </div>
+
+      <h3>3. Alíquotas Interestaduais</h3>
+      <ul>
+        <li><strong>12%</strong> — Regra geral (Sul/Sudeste → Sul/Sudeste, e saídas de N/NE/CO/ES para qualquer estado)</li>
+        <li><strong>7%</strong> — Sul/Sudeste (exceto ES) → Norte/Nordeste/Centro-Oeste/ES</li>
+        <li><strong>4%</strong> — Produtos importados ou com conteúdo de importação superior a 40% (Resolução do Senado 13/2012)</li>
+      </ul>
+
+      <h3>4. Como usar este simulador</h3>
+      <ul>
+        <li><strong>Passo 1:</strong> Na aba <strong>Configurações</strong>, verifique e ajuste as alíquotas internas e FCP de cada UF conforme a legislação vigente e o produto.</li>
+        <li><strong>Passo 2:</strong> Na aba <strong>Calculadora</strong>, selecione a UF de origem, UF de destino e a origem da mercadoria.</li>
+        <li><strong>Passo 3:</strong> Informe os valores da operação (produto, IPI, frete, seguro, etc.).</li>
+        <li><strong>Passo 4:</strong> Informe a MVA original conforme o protocolo/convênio aplicável.</li>
+        <li><strong>Passo 5:</strong> Se aplicável, habilite reduções de base, diferimento ou isenção.</li>
+        <li><strong>Passo 6:</strong> Clique em <strong>"Calcular ICMS-ST"</strong> para ver o resultado e o passo a passo.</li>
+      </ul>
+
+      <h3>5. Aba Fórmulas — Auditoria e Personalização</h3>
+      <p>
+        A aba <strong>Fórmulas</strong> permite visualizar, auditar e editar todas as fórmulas utilizadas no cálculo.
+        Isso é útil para cenários especiais onde a legislação exige cálculos diferenciados.
+      </p>
+      <div class="alert alert-danger">
+        <strong>⚠️ Cuidado:</strong> Alterar as fórmulas incorretamente pode gerar resultados errados. 
+        Sempre valide com a legislação aplicável. Use o botão "Validar Fórmulas" para checar a sintaxe antes de calcular.
+      </div>
+
+      <h3>6. Configurações — Salvar e Importar</h3>
+      <p>
+        Suas configurações (alíquotas, FCP) são salvas no navegador (localStorage). 
+        Você pode exportar para JSON e importar em outro computador. 
+        O botão "Restaurar Padrões" retorna às alíquotas padrão.
+      </p>
+
+      <h3>7. Cenários Especiais Suportados</h3>
+      <ul>
+        <li>✅ Operação interestadual com MVA ajustada</li>
+        <li>✅ Operação com MVA original (mesma UF ou mesma alíquota)</li>
+        <li>✅ Pauta fiscal (preço tabelado pelo estado)</li>
+        <li>✅ Redução da base de cálculo do ICMS próprio</li>
+        <li>✅ Redução da base de cálculo do ICMS-ST</li>
+        <li>✅ Diferimento parcial do ICMS próprio</li>
+        <li>✅ Isenção/Não incidência do ICMS na origem</li>
+        <li>✅ Produto importado (alíquota interestadual de 4%)</li>
+        <li>✅ FCP-ST (Fundo de Combate à Pobreza)</li>
+        <li>✅ IPI na composição da base ST</li>
+        <li>✅ Frete, seguro, outras despesas e descontos</li>
+      </ul>
+
+      <h3>8. Glossário</h3>
+      <ul>
+        <li><strong>ICMS</strong> — Imposto sobre Circulação de Mercadorias e Serviços</li>
+        <li><strong>ST</strong> — Substituição Tributária</li>
+        <li><strong>MVA</strong> — Margem de Valor Agregado (ou IVA-ST)</li>
+        <li><strong>FCP</strong> — Fundo de Combate à Pobreza</li>
+        <li><strong>BC</strong> — Base de Cálculo</li>
+        <li><strong>NCM</strong> — Nomenclatura Comum do Mercosul</li>
+        <li><strong>CEST</strong> — Código Especificador da Substituição Tributária</li>
+        <li><strong>IPI</strong> — Imposto sobre Produtos Industrializados</li>
+        <li><strong>Pauta Fiscal</strong> — Valor de referência fixado pelo estado para cálculo do imposto</li>
+        <li><strong>Diferimento</strong> — Postergação do pagamento de parte do imposto</li>
+      </ul>
+
+      <h3>9. Aviso Legal</h3>
+      <div class="alert alert-danger">
+        <strong>Disclaimer:</strong> Este simulador é uma ferramenta auxiliar e não substitui a análise de um profissional 
+        tributarista. As alíquotas e regras podem variar conforme o produto (NCM), estado, e legislação vigente. 
+        Sempre consulte a legislação atualizada e um contador/advogado tributarista para decisões fiscais.
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <p>Simulador ICMS-ST — <strong>Fama do Brasil</strong> | Indústria de Molas e Auto Peças | 
+  <a href="https://www.molasfama.com.br" target="_blank">www.molasfama.com.br</a> | 
+  "A Qualidade faz a Marca"</p>
+  <p style="margin-top:4px">⚠️ Ferramenta auxiliar — Consulte sempre a legislação vigente e um profissional habilitado.</p>
+</footer>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+// ============================================================
+// DADOS DOS ESTADOS
+// ============================================================
+const ESTADOS = [
+  {uf:'AC',nome:'Acre',regiao:'N',aliqInterna:19,fcp:0},
+  {uf:'AL',nome:'Alagoas',regiao:'NE',aliqInterna:19,fcp:1},
+  {uf:'AM',nome:'Amazonas',regiao:'N',aliqInterna:20,fcp:2},
+  {uf:'AP',nome:'Amapá',regiao:'N',aliqInterna:18,fcp:0},
+  {uf:'BA',nome:'Bahia',regiao:'NE',aliqInterna:20.5,fcp:2},
+  {uf:'CE',nome:'Ceará',regiao:'NE',aliqInterna:20,fcp:2},
+  {uf:'DF',nome:'Distrito Federal',regiao:'CO',aliqInterna:20,fcp:2},
+  {uf:'ES',nome:'Espírito Santo',regiao:'SE_ES',aliqInterna:17,fcp:0},
+  {uf:'GO',nome:'Goiás',regiao:'CO',aliqInterna:19,fcp:1},
+  {uf:'MA',nome:'Maranhão',regiao:'NE',aliqInterna:22,fcp:2},
+  {uf:'MG',nome:'Minas Gerais',regiao:'SE',aliqInterna:18,fcp:2},
+  {uf:'MS',nome:'Mato Grosso do Sul',regiao:'CO',aliqInterna:17,fcp:2},
+  {uf:'MT',nome:'Mato Grosso',regiao:'CO',aliqInterna:17,fcp:2},
+  {uf:'PA',nome:'Pará',regiao:'N',aliqInterna:19,fcp:1},
+  {uf:'PB',nome:'Paraíba',regiao:'NE',aliqInterna:20,fcp:2},
+  {uf:'PE',nome:'Pernambuco',regiao:'NE',aliqInterna:20.5,fcp:2},
+  {uf:'PI',nome:'Piauí',regiao:'NE',aliqInterna:21,fcp:2},
+  {uf:'PR',nome:'Paraná',regiao:'S',aliqInterna:19.5,fcp:0},
+  {uf:'RJ',nome:'Rio de Janeiro',regiao:'SE',aliqInterna:22,fcp:2},
+  {uf:'RN',nome:'Rio Grande do Norte',regiao:'NE',aliqInterna:20,fcp:2},
+  {uf:'RO',nome:'Rondônia',regiao:'N',aliqInterna:19.5,fcp:2},
+  {uf:'RR',nome:'Roraima',regiao:'N',aliqInterna:20,fcp:0},
+  {uf:'RS',nome:'Rio Grande do Sul',regiao:'S',aliqInterna:17,fcp:0},
+  {uf:'SC',nome:'Santa Catarina',regiao:'S',aliqInterna:17,fcp:0},
+  {uf:'SE',nome:'Sergipe',regiao:'NE',aliqInterna:19,fcp:1},
+  {uf:'SP',nome:'São Paulo',regiao:'SE',aliqInterna:18,fcp:2},
+  {uf:'TO',nome:'Tocantins',regiao:'N',aliqInterna:20,fcp:2},
+];
+
+// Carrega configurações do localStorage (se existirem)
+function carregarEstadosSalvos() {
+  const saved = localStorage.getItem('icmsst_config_estados');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      parsed.forEach(s => {
+        const e = ESTADOS.find(x => x.uf === s.uf);
+        if (e) { e.aliqInterna = s.aliqInterna; e.fcp = s.fcp; }
+      });
+    } catch(err) { /* ignore */ }
+  }
+}
+carregarEstadosSalvos();
+
+// ============================================================
+// FÓRMULAS PADRÃO (editáveis)
+// ============================================================
+const FORMULAS_PADRAO = {
+  bcIcmsProprio: {
+    nome: 'Base de Cálculo ICMS Próprio',
+    formula: 'valorProdutos + valorFrete + valorSeguro + outrasDespesas - valorDesconto',
+    descricao: 'Valor total da operação sem IPI (para operação interestadual entre contribuintes, o IPI não integra a BC do ICMS próprio).'
+  },
+  reducaoBcProprio: {
+    nome: 'Redução da BC ICMS Próprio',
+    formula: 'bcIcmsProprio * (1 - reducaoBC / 100)',
+    descricao: 'Aplica percentual de redução sobre a base de cálculo do ICMS próprio, quando houver benefício fiscal.'
+  },
+  icmsProprio: {
+    nome: 'ICMS Próprio',
+    formula: 'bcIcmsProprioFinal * aliqInterestadual / 100',
+    descricao: 'ICMS devido na operação própria do remetente, calculado sobre a BC (reduzida ou não) pela alíquota interestadual.'
+  },
+  diferimentoParcial: {
+    nome: 'ICMS Próprio com Diferimento Parcial',
+    formula: 'icmsProprioBruto * (1 - percDiferimento / 100)',
+    descricao: 'Quando há diferimento parcial, parte do ICMS próprio é postergada. O valor efetivo do ICMS próprio é o líquido do diferimento.'
+  },
+  mvaAjustada: {
+    nome: 'MVA Ajustada',
+    formula: '((1 + mvaOriginal / 100) * (1 - aliqInterestadual / 100) / (1 - aliqInterna / 100) - 1) * 100',
+    descricao: 'Ajuste da MVA original quando a alíquota interestadual difere da interna. Fórmula prevista no Convênio ICMS 142/2018.'
+  },
+  baseST_MVA: {
+    nome: 'Base de Cálculo ST (Método MVA)',
+    formula: '(valorProdutos + valorIPI + valorFrete + valorSeguro + outrasDespesas - valorDesconto) * (1 + mvaFinal / 100)',
+    descricao: 'BC-ST pelo método de MVA: valor total da operação (incluindo IPI) multiplicado pela margem (original ou ajustada).'
+  },
+  baseST_Pauta: {
+    nome: 'Base de Cálculo ST (Método Pauta)',
+    formula: 'valorPauta',
+    descricao: 'BC-ST pelo método de pauta fiscal: valor fixo determinado pelo estado de destino.'
+  },
+  reducaoBcST: {
+    nome: 'Redução da BC ICMS-ST',
+    formula: 'bcST * (1 - reducaoBCST / 100)',
+    descricao: 'Aplica percentual de redução sobre a base de cálculo do ICMS-ST, quando previsto na legislação.'
+  },
+  icmsST: {
+    nome: 'ICMS-ST a Recolher',
+    formula: 'Math.max(0, bcSTFinal * aliqInterna / 100 - icmsProprioFinal)',
+    descricao: 'ICMS-ST = (BC-ST × Alíquota Interna) - ICMS Próprio. Se negativo, considera-se zero.'
+  },
+  fcpST: {
+    nome: 'FCP-ST',
+    formula: 'bcSTFinal * aliqFCP / 100',
+    descricao: 'Fundo de Combate à Pobreza sobre a base de cálculo do ICMS-ST. Cobrado integralmente (sem dedução do ICMS próprio).'
+  },
+  totalST: {
+    nome: 'Total ST (ICMS-ST + FCP-ST)',
+    formula: 'icmsST + fcpST',
+    descricao: 'Valor total a ser recolhido a título de substituição tributária.'
+  }
+};
+
+let FORMULAS = JSON.parse(JSON.stringify(FORMULAS_PADRAO));
+
+// Carrega fórmulas salvas
+function carregarFormulasSalvas() {
+  const saved = localStorage.getItem('icmsst_formulas');
+  if (saved) {
+    try {
+      FORMULAS = JSON.parse(saved);
+    } catch(err) { /* ignore */ }
+  }
+}
+carregarFormulasSalvas();
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  initSelects();
+  initConfigTable();
+  initFormulaEditor();
+  initTabs();
+  initAccordions();
+  initCheckboxGroups();
+});
+
+// ============================================================
+// TABS
+// ============================================================
+function initTabs() {
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+// ============================================================
+// SELECTS (UFs)
+// ============================================================
+function initSelects() {
+  const selOrigem = document.getElementById('ufOrigem');
+  const selDestino = document.getElementById('ufDestino');
+  ESTADOS.forEach(e => {
+    const opt1 = new Option(`${e.uf} — ${e.nome}`, e.uf);
+    const opt2 = new Option(`${e.uf} — ${e.nome}`, e.uf);
+    selOrigem.add(opt1);
+    selDestino.add(opt2);
+  });
+}
+
+// ============================================================
+// ALÍQUOTA INTERESTADUAL
+// ============================================================
+function getRegiao(uf) {
+  const e = ESTADOS.find(x => x.uf === uf);
+  if (!e) return null;
+  // Sul ou Sudeste (exceto ES)
+  if (['S','SE'].includes(e.regiao)) return 'SUL_SUDESTE';
+  // ES
+  if (e.regiao === 'SE_ES') return 'OUTROS'; // ES é tratado como "outros" para regra de 7%
+  // Norte, Nordeste, Centro-Oeste
+  return 'OUTROS';
+}
+
+function calcAliqInterestadual(ufOrigem, ufDestino, origemMerc) {
+  if (!ufOrigem || !ufDestino) return 0;
+  if (ufOrigem === ufDestino) {
+    // Operação interna — usa alíquota interna
+    const e = ESTADOS.find(x => x.uf === ufDestino);
+    return e ? e.aliqInterna : 18;
+  }
+  if (origemMerc === 'importada') return 4;
+  
+  const regOrigem = getRegiao(ufOrigem);
+  const regDestino = getRegiao(ufDestino);
+  
+  if (regOrigem === 'SUL_SUDESTE' && regDestino === 'OUTROS') return 7;
+  return 12;
+}
+
+function onUFChange() {
+  const ufOrig = document.getElementById('ufOrigem').value;
+  const ufDest = document.getElementById('ufDestino').value;
+  const origMerc = document.getElementById('origemMercadoria').value;
+  
+  const aliqInter = calcAliqInterestadual(ufOrig, ufDest, origMerc);
+  document.getElementById('aliqInterestadual').value = formatPercent(aliqInter);
+  
+  if (ufDest) {
+    const eDest = ESTADOS.find(x => x.uf === ufDest);
+    if (eDest) {
+      document.getElementById('aliqInterna').value = formatPercent(eDest.aliqInterna);
+      document.getElementById('aliqFCP').value = formatPercent(eDest.fcp);
+    }
+  } else {
+    document.getElementById('aliqInterna').value = '';
+    document.getElementById('aliqFCP').value = '';
+  }
+}
+
+// ============================================================
+// CONFIG TABLE
+// ============================================================
+function initConfigTable() {
+  const tbody = document.getElementById('tbodyAliqInternas');
+  tbody.innerHTML = '';
+  ESTADOS.forEach(e => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${e.uf}</strong></td>
+      <td>${e.nome}</td>
+      <td><input type="text" value="${formatPercent(e.aliqInterna)}" data-uf="${e.uf}" data-field="aliqInterna" onchange="onConfigChange(this)"></td>
+      <td><input type="text" value="${formatPercent(e.fcp)}" data-uf="${e.uf}" data-field="fcp" onchange="onConfigChange(this)"></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function onConfigChange(input) {
+  const uf = input.dataset.uf;
+  const field = input.dataset.field;
+  const val = parseDecimal(input.value);
+  const e = ESTADOS.find(x => x.uf === uf);
+  if (e) e[field] = val;
+  // Recalcula se a UF destino mudou
+  onUFChange();
+}
+
+function salvarConfiguracoes() {
+  const data = ESTADOS.map(e => ({uf: e.uf, aliqInterna: e.aliqInterna, fcp: e.fcp}));
+  localStorage.setItem('icmsst_config_estados', JSON.stringify(data));
+  showToast('Configurações salvas com sucesso!', 'success');
+}
+
+function resetarConfiguracoes() {
+  localStorage.removeItem('icmsst_config_estados');
+  // Restaura valores padrão
+  const defaults = [
+    {uf:'AC',aliqInterna:19,fcp:0},{uf:'AL',aliqInterna:19,fcp:1},{uf:'AM',aliqInterna:20,fcp:2},
+    {uf:'AP',aliqInterna:18,fcp:0},{uf:'BA',aliqInterna:20.5,fcp:2},{uf:'CE',aliqInterna:20,fcp:2},
+    {uf:'DF',aliqInterna:20,fcp:2},{uf:'ES',aliqInterna:17,fcp:0},{uf:'GO',aliqInterna:19,fcp:1},
+    {uf:'MA',aliqInterna:22,fcp:2},{uf:'MG',aliqInterna:18,fcp:2},{uf:'MS',aliqInterna:17,fcp:2},
+    {uf:'MT',aliqInterna:17,fcp:2},{uf:'PA',aliqInterna:19,fcp:1},{uf:'PB',aliqInterna:20,fcp:2},
+    {uf:'PE',aliqInterna:20.5,fcp:2},{uf:'PI',aliqInterna:21,fcp:2},{uf:'PR',aliqInterna:19.5,fcp:0},
+    {uf:'RJ',aliqInterna:22,fcp:2},{uf:'RN',aliqInterna:20,fcp:2},{uf:'RO',aliqInterna:19.5,fcp:2},
+    {uf:'RR',aliqInterna:20,fcp:0},{uf:'RS',aliqInterna:17,fcp:0},{uf:'SC',aliqInterna:17,fcp:0},
+    {uf:'SE',aliqInterna:19,fcp:1},{uf:'SP',aliqInterna:18,fcp:2},{uf:'TO',aliqInterna:20,fcp:2}
+  ];
+  defaults.forEach(d => {
+    const e = ESTADOS.find(x => x.uf === d.uf);
+    if (e) { e.aliqInterna = d.aliqInterna; e.fcp = d.fcp; }
+  });
+  initConfigTable();
+  onUFChange();
+  showToast('Configurações restauradas aos valores padrão.', 'info');
+}
+
+function exportarConfig() {
+  const data = {
+    estados: ESTADOS.map(e => ({uf: e.uf, aliqInterna: e.aliqInterna, fcp: e.fcp})),
+    formulas: FORMULAS,
+    exportDate: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `config-icmsst-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('Configurações exportadas!', 'success');
+}
+
+function importarConfig(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.estados) {
+        data.estados.forEach(s => {
+          const es = ESTADOS.find(x => x.uf === s.uf);
+          if (es) { es.aliqInterna = s.aliqInterna; es.fcp = s.fcp; }
+        });
+        initConfigTable();
+        localStorage.setItem('icmsst_config_estados', JSON.stringify(data.estados));
+      }
+      if (data.formulas) {
+        FORMULAS = data.formulas;
+        localStorage.setItem('icmsst_formulas', JSON.stringify(FORMULAS));
+        initFormulaEditor();
+      }
+      onUFChange();
+      showToast('Configurações importadas com sucesso!', 'success');
+    } catch(err) {
+      showToast('Erro ao importar: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============================================================
+// FORMULA EDITOR
+// ============================================================
+const VARIAVEIS = {
+  valorProdutos: 'Valor dos Produtos (R$)',
+  valorIPI: 'Valor do IPI (R$)',
+  valorFrete: 'Valor do Frete (R$)',
+  valorSeguro: 'Valor do Seguro (R$)',
+  outrasDespesas: 'Outras Despesas (R$)',
+  valorDesconto: 'Desconto (R$)',
+  valorPauta: 'Valor Pauta Fiscal (R$)',
+  aliqInterestadual: 'Alíq. Interestadual (%)',
+  aliqInterna: 'Alíq. Interna Destino (%)',
+  aliqFCP: 'Alíq. FCP (%)',
+  mvaOriginal: 'MVA Original (%)',
+  mvaFinal: 'MVA Final (Ajustada ou Original) (%)',
+  reducaoBC: '% Redução BC ICMS Próprio',
+  reducaoBCST: '% Redução BC ICMS-ST',
+  percDiferimento: '% Diferimento Parcial',
+  bcIcmsProprio: 'BC ICMS Próprio (calculada)',
+  bcIcmsProprioFinal: 'BC ICMS Próprio Final (c/ redução)',
+  icmsProprioBruto: 'ICMS Próprio Bruto (antes diferimento)',
+  icmsProprioFinal: 'ICMS Próprio Final',
+  bcST: 'BC ICMS-ST (antes redução)',
+  bcSTFinal: 'BC ICMS-ST Final (c/ redução)',
+  icmsST: 'ICMS-ST',
+  fcpST: 'FCP-ST',
+};
+
+function initFormulaEditor() {
+  // Tags de variáveis
+  const container = document.getElementById('varTags');
+  container.innerHTML = '';
+  Object.entries(VARIAVEIS).forEach(([key, desc]) => {
+    const tag = document.createElement('span');
+    tag.className = 'var-tag';
+    tag.textContent = key;
+    tag.title = desc;
+    tag.onclick = () => {
+      const active = document.querySelector('.formula-editor:focus, .formula-editor.last-focus');
+      if (active) {
+        const start = active.selectionStart;
+        const end = active.selectionEnd;
+        active.value = active.value.substring(0, start) + key + active.value.substring(end);
+        active.focus();
+        active.selectionStart = active.selectionEnd = start + key.length;
+      }
+    };
+    container.appendChild(tag);
+  });
+
+  // Fórmulas editáveis
+  const fContainer = document.getElementById('formulasContainer');
+  fContainer.innerHTML = '';
+  Object.entries(FORMULAS).forEach(([key, f]) => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.marginBottom = '12px';
+    div.innerHTML = `
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <span>📌 ${f.nome}</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px">${f.descricao}</p>
+        <textarea class="formula-editor" id="formula_${key}" 
+          onfocus="this.classList.add('last-focus')" 
+          onblur="setTimeout(()=>this.classList.remove('last-focus'),200)"
+        >${f.formula}</textarea>
+      </div>
+    `;
+    fContainer.appendChild(div);
+  });
+}
+
+function salvarFormulas() {
+  Object.keys(FORMULAS).forEach(key => {
+    const el = document.getElementById('formula_' + key);
+    if (el) FORMULAS[key].formula = el.value.trim();
+  });
+  localStorage.setItem('icmsst_formulas', JSON.stringify(FORMULAS));
+  showToast('Fórmulas salvas com sucesso!', 'success');
+}
+
+function resetarFormulas() {
+  FORMULAS = JSON.parse(JSON.stringify(FORMULAS_PADRAO));
+  localStorage.removeItem('icmsst_formulas');
+  initFormulaEditor();
+  showToast('Fórmulas restauradas ao padrão.', 'info');
+}
+
+function validarFormulas() {
+  let preview = '';
+  let hasError = false;
+
+  Object.entries(FORMULAS).forEach(([key, f]) => {
+    const el = document.getElementById('formula_' + key);
+    const formulaStr = el ? el.value.trim() : f.formula;
+
+    // Atualiza no objeto
+    if (el) FORMULAS[key].formula = formulaStr;
+
+    preview += `━━ ${f.nome} ━━\n`;
+    preview += `${formulaStr}\n`;
+
+    // Tenta validar sintaxe
+    try {
+      // Cria um contexto com todas variáveis como 1 para testar
+      const vars = Object.keys(VARIAVEIS).map(v => `let ${v} = 1;`).join('\n');
+      new Function(vars + '\nreturn ' + formulaStr);
+      preview += `✅ Sintaxe válida\n\n`;
+    } catch(err) {
+      preview += `❌ ERRO: ${err.message}\n\n`;
+      hasError = true;
+    }
+  });
+
+  document.getElementById('formulaPreview').textContent = preview;
+
+  if (hasError) {
+    showToast('Algumas fórmulas contêm erros de sintaxe!', 'error');
+  } else {
+    showToast('Todas as fórmulas são válidas!', 'success');
+  }
+}
+
+// ============================================================
+// TOGGLES
+// ============================================================
+function togglePauta() {
+  const tipo = document.getElementById('tipoBaseST').value;
+  document.getElementById('pautaGroup').style.display = tipo === 'pauta' ? 'flex' : 'none';
+}
+
+function toggleReducao() {
+  document.getElementById('reducaoBCGroup').style.display = 
+    document.getElementById('chkReducaoBC').checked ? 'block' : 'none';
+}
+
+function toggleReducaoST() {
+  document.getElementById('reducaoBCSTGroup').style.display = 
+    document.getElementById('chkReducaoBCST').checked ? 'block' : 'none';
+}
+
+function initCheckboxGroups() {
+  document.getElementById('chkDiferimento').addEventListener('change', function() {
+    document.getElementById('diferimentoGroup').style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+function toggleAccordion(header) {
+  header.classList.toggle('open');
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function initAccordions() {
+  // No auto-open needed
+}
+
+// ============================================================
+// FORMATAÇÃO
+// ============================================================
+function formatMoney(input) {
+  let v = input.value.replace(/[^\d]/g, '');
+  if (!v) { input.value = ''; return; }
+  v = (parseInt(v) / 100).toFixed(2);
+  input.value = v.replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function parseMoney(str) {
+  if (!str) return 0;
+  return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+}
+
+function parseDecimal(str) {
+  if (!str) return 0;
+  return parseFloat(str.toString().replace(/\./g, '').replace(',', '.')) || 0;
+}
+
+function formatPercent(val) {
+  return val.toFixed(2).replace('.', ',');
+}
+
+function formatBRL(val) {
+  return val.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+// ============================================================
+// CÁLCULO PRINCIPAL
+// ============================================================
+function calcular() {
+  // Validações
+  const ufOrig = document.getElementById('ufOrigem').value;
+  const ufDest = document.getElementById('ufDestino').value;
+  if (!ufOrig || !ufDest) {
+    showToast('Selecione a UF de origem e destino.', 'error');
+    return;
+  }
+
+  const valorProdutos = parseMoney(document.getElementById('valorProdutos').value);
+  if (valorProdutos <= 0) {
+    showToast('Informe o valor dos produtos.', 'error');
+    return;
+  }
+
+  // Coleta valores
+  const valorIPI = parseMoney(document.getElementById('valorIPI').value);
+  const valorFrete = parseMoney(document.getElementById('valorFrete').value);
+  const valorSeguro = parseMoney(document.getElementById('valorSeguro').value);
+  const outrasDespesas = parseMoney(document.getElementById('outrasDespesas').value);
+  const valorDesconto = parseMoney(document.getElementById('valorDesconto').value);
+  const valorPauta = parseMoney(document.getElementById('valorPauta').value);
+  
+  const aliqInterestadual = parseDecimal(document.getElementById('aliqInterestadual').value);
+  const eDest = ESTADOS.find(x => x.uf === ufDest);
+  const aliqInterna = eDest ? eDest.aliqInterna : parseDecimal(document.getElementById('aliqInterna').value);
+  const aliqFCP = eDest ? eDest.fcp : parseDecimal(document.getElementById('aliqFCP').value);
+  
+  const mvaOriginal = parseDecimal(document.getElementById('mvaOriginal').value);
+  const tipoBaseST = document.getElementById('tipoBaseST').value;
+  
+  const temReducaoBC = document.getElementById('chkReducaoBC').checked;
+  const reducaoBC = temReducaoBC ? parseDecimal(document.getElementById('reducaoBC').value) : 0;
+  
+  const temReducaoBCST = document.getElementById('chkReducaoBCST').checked;
+  const reducaoBCST = temReducaoBCST ? parseDecimal(document.getElementById('reducaoBCST').value) : 0;
+  
+  const temDiferimento = document.getElementById('chkDiferimento').checked;
+  const percDiferimento = temDiferimento ? parseDecimal(document.getElementById('percDiferimento').value) : 0;
+  
+  const isencaoOrigem = document.getElementById('chkIsencaoOrigem').checked;
+
+  // ---- CÁLCULO ----
+  const steps = [];
+  let stepNum = 1;
+
+  // 1. BC ICMS Próprio
+  let bcIcmsProprio;
+  try {
+    bcIcmsProprio = evalFormula('bcIcmsProprio', {valorProdutos, valorIPI, valorFrete, valorSeguro, outrasDespesas, valorDesconto});
+  } catch(err) {
+    showToast('Erro na fórmula bcIcmsProprio: ' + err.message, 'error');
+    return;
+  }
+  steps.push({
+    num: stepNum++,
+    desc: 'Base de Cálculo do ICMS Próprio',
+    formula: `${formatBRL(valorProdutos)} + ${formatBRL(valorFrete)} + ${formatBRL(valorSeguro)} + ${formatBRL(outrasDespesas)} - ${formatBRL(valorDesconto)}`,
+    result: `R$ ${formatBRL(bcIcmsProprio)}`
+  });
+
+  // 2. Redução BC Próprio
+  let bcIcmsProprioFinal = bcIcmsProprio;
+  if (temReducaoBC && reducaoBC > 0) {
+    try {
+      bcIcmsProprioFinal = evalFormula('reducaoBcProprio', {bcIcmsProprio, reducaoBC});
+    } catch(err) {
+      showToast('Erro na fórmula reducaoBcProprio: ' + err.message, 'error');
+      return;
+    }
+    steps.push({
+      num: stepNum++,
+      desc: `Redução da BC ICMS Próprio (${formatPercent(reducaoBC)}%)`,
+      formula: `${formatBRL(bcIcmsProprio)} × (1 - ${formatPercent(reducaoBC)}% / 100)`,
+      result: `R$ ${formatBRL(bcIcmsProprioFinal)}`
+    });
+  }
+
+  // 3. ICMS Próprio
+  let aliqInterParaCalc = isencaoOrigem ? 0 : aliqInterestadual;
+  let icmsProprioBruto;
+  try {
+    icmsProprioBruto = evalFormula('icmsProprio', {bcIcmsProprioFinal, aliqInterestadual: aliqInterParaCalc});
+  } catch(err) {
+    showToast('Erro na fórmula icmsProprio: ' + err.message, 'error');
+    return;
+  }
+
+  if (isencaoOrigem) {
+    steps.push({
+      num: stepNum++,
+      desc: 'ICMS Próprio (Isenção/Não incidência na origem)',
+      formula: `Isenção na origem → ICMS Próprio = R$ 0,00`,
+      result: `R$ 0,00`
+    });
+  } else {
+    steps.push({
+      num: stepNum++,
+      desc: 'ICMS Próprio (Operação Própria)',
+      formula: `${formatBRL(bcIcmsProprioFinal)} × ${formatPercent(aliqInterestadual)}%`,
+      result: `R$ ${formatBRL(icmsProprioBruto)}`
+    });
+  }
+
+  // 4. Diferimento parcial
+  let icmsProprioFinal = icmsProprioBruto;
+  if (temDiferimento && percDiferimento > 0 && !isencaoOrigem) {
+    try {
+      icmsProprioFinal = evalFormula('diferimentoParcial', {icmsProprioBruto, percDiferimento});
+    } catch(err) {
+      showToast('Erro na fórmula diferimentoParcial: ' + err.message, 'error');
+      return;
+    }
+    steps.push({
+      num: stepNum++,
+      desc: `Diferimento Parcial (${formatPercent(percDiferimento)}%)`,
+      formula: `${formatBRL(icmsProprioBruto)} × (1 - ${formatPercent(percDiferimento)}% / 100)`,
+      result: `ICMS Próprio Efetivo = R$ ${formatBRL(icmsProprioFinal)}`
+    });
+  }
+
+  // 5. MVA Ajustada
+  let mvaFinal = mvaOriginal;
+  let mvaAjustadaCalc = mvaOriginal;
+
+  if (ufOrig !== ufDest && aliqInterParaCalc !== aliqInterna) {
+    try {
+      mvaAjustadaCalc = evalFormula('mvaAjustada', {mvaOriginal, aliqInterestadual: aliqInterParaCalc, aliqInterna});
+    } catch(err) {
+      showToast('Erro na fórmula mvaAjustada: ' + err.message, 'error');
+      return;
+    }
+    mvaFinal = mvaAjustadaCalc;
+    steps.push({
+      num: stepNum++,
+      desc: 'MVA Ajustada',
+      formula: `[(1 + ${formatPercent(mvaOriginal)}%/100) × (1 - ${formatPercent(aliqInterParaCalc)}%/100) / (1 - ${formatPercent(aliqInterna)}%/100) - 1] × 100`,
+      result: `MVA Ajustada = ${formatPercent(mvaFinal)}%`
+    });
+  } else {
+    steps.push({
+      num: stepNum++,
+      desc: 'MVA Utilizada (Original — sem ajuste necessário)',
+      formula: ufOrig === ufDest 
+        ? 'Operação interna — utiliza MVA Original' 
+        : 'Alíquotas interestadual e interna iguais — utiliza MVA Original',
+      result: `MVA = ${formatPercent(mvaFinal)}%`
+    });
+  }
+
+  // Atualiza campo MVA Ajustada na tela
+  document.getElementById('mvaAjustada').value = formatPercent(mvaFinal);
+
+  // 6. Base de Cálculo ST
+  let bcST;
+  if (tipoBaseST === 'pauta') {
+    try {
+      bcST = evalFormula('baseST_Pauta', {valorPauta});
+    } catch(err) {
+      showToast('Erro na fórmula baseST_Pauta: ' + err.message, 'error');
+      return;
+    }
+    steps.push({
+      num: stepNum++,
+      desc: 'Base de Cálculo ST (Pauta Fiscal)',
+      formula: `Pauta Fiscal = R$ ${formatBRL(valorPauta)}`,
+      result: `R$ ${formatBRL(bcST)}`
+    });
+  } else {
+    try {
+      bcST = evalFormula('baseST_MVA', {valorProdutos, valorIPI, valorFrete, valorSeguro, outrasDespesas, valorDesconto, mvaFinal});
+    } catch(err) {
+      showToast('Erro na fórmula baseST_MVA: ' + err.message, 'error');
+      return;
+    }
+    const baseAntesMVA = valorProdutos + valorIPI + valorFrete + valorSeguro + outrasDespesas - valorDesconto;
+    steps.push({
+      num: stepNum++,
+      desc: 'Base de Cálculo ST (MVA)',
+      formula: `(${formatBRL(valorProdutos)} + ${formatBRL(valorIPI)} + ${formatBRL(valorFrete)} + ${formatBRL(valorSeguro)} + ${formatBRL(outrasDespesas)} - ${formatBRL(valorDesconto)}) × (1 + ${formatPercent(mvaFinal)}%/100)\n= ${formatBRL(baseAntesMVA)} × ${(1 + mvaFinal/100).toFixed(4)}`,
+      result: `R$ ${formatBRL(bcST)}`
+    });
+  }
+
+  // 7. Redução BC ST
+  let bcSTFinal = bcST;
+  if (temReducaoBCST && reducaoBCST > 0) {
+    try {
+      bcSTFinal = evalFormula('reducaoBcST', {bcST, reducaoBCST});
+    } catch(err) {
+      showToast('Erro na fórmula reducaoBcST: ' + err.message, 'error');
+      return;
+    }
+    steps.push({
+      num: stepNum++,
+      desc: `Redução da BC ICMS-ST (${formatPercent(reducaoBCST)}%)`,
+      formula: `${formatBRL(bcST)} × (1 - ${formatPercent(reducaoBCST)}% / 100)`,
+      result: `R$ ${formatBRL(bcSTFinal)}`
+    });
+  }
+
+  // 8. ICMS-ST
+  let icmsST;
+  try {
+    icmsST = evalFormula('icmsST', {bcSTFinal, aliqInterna, icmsProprioFinal});
+  } catch(err) {
+    showToast('Erro na fórmula icmsST: ' + err.message, 'error');
+    return;
+  }
+  const icmsSTBruto = bcSTFinal * aliqInterna / 100;
+  steps.push({
+    num: stepNum++,
+    desc: 'ICMS-ST a Recolher',
+    formula: `(${formatBRL(bcSTFinal)} × ${formatPercent(aliqInterna)}%) - ${formatBRL(icmsProprioFinal)}\n= ${formatBRL(icmsSTBruto)} - ${formatBRL(icmsProprioFinal)}` + 
+      (icmsSTBruto - icmsProprioFinal < 0 ? '\n⚠️ Resultado negativo → ICMS-ST = R$ 0,00' : ''),
+    result: `R$ ${formatBRL(icmsST)}`
+  });
+
+  // 9. FCP-ST
+  let fcpST = 0;
+  if (aliqFCP > 0) {
+    try {
+      fcpST = evalFormula('fcpST', {bcSTFinal, aliqFCP});
+    } catch(err) {
+      showToast('Erro na fórmula fcpST: ' + err.message, 'error');
+      return;
+    }
+    steps.push({
+      num: stepNum++,
+      desc: 'FCP-ST (Fundo de Combate à Pobreza)',
+      formula: `${formatBRL(bcSTFinal)} × ${formatPercent(aliqFCP)}%`,
+      result: `R$ ${formatBRL(fcpST)}`
+    });
+  }
+
+  // 10. Total ST
+  let totalST;
+  try {
+    totalST = evalFormula('totalST', {icmsST, fcpST});
+  } catch(err) {
+    totalST = icmsST + fcpST;
+  }
+  steps.push({
+    num: stepNum++,
+    desc: 'Total a Recolher (ICMS-ST + FCP-ST)',
+    formula: `${formatBRL(icmsST)} + ${formatBRL(fcpST)}`,
+    result: `R$ ${formatBRL(totalST)}`
+  });
+
+  // ---- RENDERIZAR RESULTADOS ----
+  renderResults({
+    ufOrig, ufDest, valorProdutos, valorIPI, valorFrete, valorSeguro, outrasDespesas, valorDesconto,
+    aliqInterestadual: aliqInterParaCalc, aliqInterna, aliqFCP,
+    mvaOriginal, mvaFinal, tipoBaseST,
+    bcIcmsProprio, bcIcmsProprioFinal, icmsProprioBruto, icmsProprioFinal,
+    bcST, bcSTFinal, icmsSTBruto, icmsST, fcpST, totalST,
+    temReducaoBC, reducaoBC, temReducaoBCST, reducaoBCST,
+    temDiferimento, percDiferimento, isencaoOrigem
+  }, steps);
+}
+
+function evalFormula(key, vars) {
+  const f = FORMULAS[key];
+  if (!f) throw new Error(`Fórmula '${key}' não encontrada`);
+  
+  // Cria contexto com todas as variáveis possíveis (default 0)
+  const allVars = {};
+  Object.keys(VARIAVEIS).forEach(v => allVars[v] = 0);
+  Object.assign(allVars, vars);
+  
+  const varNames = Object.keys(allVars);
+  const varValues = Object.values(allVars);
+  
+  try {
+    const fn = new Function(...varNames, 'return ' + f.formula);
+    return fn(...varValues);
+  } catch(err) {
+    throw new Error(`Erro ao avaliar '${f.nome}': ${err.message}`);
+  }
+}
+
+function renderResults(data, steps) {
+  const container = document.getElementById('resultContent');
+  
+  let html = '';
+  
+  // Cabeçalho
+  html += `<div class="result-row"><span class="label">🗺️ Operação</span><span class="value">${data.ufOrig} → ${data.ufDest}</span></div>`;
+  html += `<div class="result-row"><span class="label">📦 Valor dos Produtos</span><span class="value">R$ ${formatBRL(data.valorProdutos)}</span></div>`;
+  
+  if (data.valorIPI > 0)
+    html += `<div class="result-row sub"><span class="label">+ IPI</span><span class="value">R$ ${formatBRL(data.valorIPI)}</span></div>`;
+  if (data.valorFrete > 0)
+    html += `<div class="result-row sub"><span class="label">+ Frete</span><span class="value">R$ ${formatBRL(data.valorFrete)}</span></div>`;
+  if (data.valorSeguro > 0)
+    html += `<div class="result-row sub"><span class="label">+ Seguro</span><span class="value">R$ ${formatBRL(data.valorSeguro)}</span></div>`;
+  if (data.outrasDespesas > 0)
+    html += `<div class="result-row sub"><span class="label">+ Outras Despesas</span><span class="value">R$ ${formatBRL(data.outrasDespesas)}</span></div>`;
+  if (data.valorDesconto > 0)
+    html += `<div class="result-row sub"><span class="label">- Desconto</span><span class="value">R$ ${formatBRL(data.valorDesconto)}</span></div>`;
+  
+  html += `<div class="result-row"><span class="label">📊 BC ICMS Próprio${data.temReducaoBC ? ' (Reduzida)' : ''}</span><span class="value">R$ ${formatBRL(data.bcIcmsProprioFinal)}</span></div>`;
+  html += `<div class="result-row"><span class="label">🏷️ Alíquota Interestadual</span><span class="value">${formatPercent(data.aliqInterestadual)}%${data.isencaoOrigem ? ' (Isento)' : ''}</span></div>`;
+  html += `<div class="result-row"><span class="label">💵 ICMS Próprio${data.temDiferimento ? ' (c/ Diferimento)' : ''}</span><span class="value">R$ ${formatBRL(data.icmsProprioFinal)}</span></div>`;
+  
+  html += `<div class="result-row"><span class="label">📈 MVA ${data.mvaFinal !== data.mvaOriginal ? 'Ajustada' : 'Original'}</span><span class="value">${formatPercent(data.mvaFinal)}%</span></div>`;
+  html += `<div class="result-row"><span class="label">📊 BC ICMS-ST${data.temReducaoBCST ? ' (Reduzida)' : ''} [${data.tipoBaseST === 'pauta' ? 'Pauta' : 'MVA'}]</span><span class="value">R$ ${formatBRL(data.bcSTFinal)}</span></div>`;
+  html += `<div class="result-row"><span class="label">🏷️ Alíquota Interna Destino</span><span class="value">${formatPercent(data.aliqInterna)}%</span></div>`;
+  
+  html += `<div class="result-row highlight"><span class="label">🧾 ICMS-ST a Recolher</span><span class="value">R$ ${formatBRL(data.icmsST)}</span></div>`;
+  
+  if (data.aliqFCP > 0) {
+    html += `<div class="result-row fcp"><span class="label">🏛️ FCP-ST (${formatPercent(data.aliqFCP)}%)</span><span class="value">R$ ${formatBRL(data.fcpST)}</span></div>`;
+  }
+  
+  html += `<div class="result-row highlight" style="background:#000"><span class="label">💰 TOTAL ST (ICMS-ST + FCP-ST)</span><span class="value">R$ ${formatBRL(data.totalST)}</span></div>`;
+  
+  // Valor total da NF
+  const totalNF = data.valorProdutos + data.valorIPI + data.valorFrete + data.valorSeguro + data.outrasDespesas - data.valorDesconto + data.totalST;
+  html += `<div class="result-row" style="margin-top:8px"><span class="label">📄 Valor Total da NF (estimado)</span><span class="value" style="color:var(--primary)">R$ ${formatBRL(totalNF)}</span></div>`;
+  
+  container.innerHTML = html;
+  
+  // Steps
+  const stepsContainer = document.getElementById('stepsContent');
+  stepsContainer.innerHTML = '';
+  steps.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'step';
+    div.innerHTML = `
+      <div class="step-num">Passo ${s.num}</div>
+      <div class="step-desc">${s.desc}</div>
+      <div class="step-formula">${s.formula.replace(/\n/g, '<br>')}</div>
+      <div class="step-result">= ${s.result}</div>
+    `;
+    stepsContainer.appendChild(div);
+  });
+  
+  document.getElementById('resultados').style.display = 'block';
+  document.getElementById('resultados').scrollIntoView({behavior: 'smooth', block: 'start'});
+  showToast('Cálculo realizado com sucesso!', 'success');
+}
+
+function limparCalculo() {
+  document.getElementById('valorProdutos').value = '';
+  document.getElementById('valorIPI').value = '';
+  document.getElementById('valorFrete').value = '';
+  document.getElementById('valorSeguro').value = '';
+  document.getElementById('outrasDespesas').value = '';
+  document.getElementById('valorDesconto').value = '';
+  document.getElementById('valorPauta').value = '';
+  document.getElementById('mvaOriginal').value = '40,00';
+  document.getElementById('mvaAjustada').value = '';
+  document.getElementById('ncm').value = '';
+  document.getElementById('cest').value = '';
+  document.getElementById('protocolo').value = '';
+  document.getElementById('chkReducaoBC').checked = false;
+  document.getElementById('chkReducaoBCST').checked = false;
+  document.getElementById('chkDiferimento').checked = false;
+  document.getElementById('chkIsencaoOrigem').checked = false;
+  document.getElementById('reducaoBCGroup').style.display = 'none';
+  document.getElementById('reducaoBCSTGroup').style.display = 'none';
+  document.getElementById('diferimentoGroup').style.display = 'none';
+  document.getElementById('resultados').style.display = 'none';
+  showToast('Campos limpos.', 'info');
+}
+
+// ============================================================
+// TOAST NOTIFICATIONS
+// ============================================================
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = `${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'} ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(100%)';
+    toast.style.transition = '.3s ease';
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+</script>
+</body>
+</html>
